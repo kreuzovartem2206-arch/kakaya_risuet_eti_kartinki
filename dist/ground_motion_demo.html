@@ -52,8 +52,8 @@
  * Options:
  *   index     URL of data/index.json (objects to show), or
  *   objects   [{key, name, path}] or already loaded [{meta, points, imageUrl}]
- *   basemap   'auto' (default) | 'osm' | 'carto'. OpenStreetMap's tile servers refuse pages opened
- *             from a file (no site address), so 'auto' uses CARTO tiles (also OpenStreetMap data) there.
+ *   basemap   'auto' (default) | 'osm' | 'esri'. OpenStreetMap's tile servers refuse pages opened
+ *             from a file (no site address), so 'auto' falls back to Esri street tiles there (no key needed).
  *   range     colour range, mm/year (default 8)
  */
 (function (global) {
@@ -63,9 +63,8 @@
     osm: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png',
       { maxZoom: 19, referrerPolicy: 'strict-origin-when-cross-origin',
         attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }],
-    carto: ['https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-      { maxZoom: 19, subdomains: 'abcd',
-        attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, © <a href="https://carto.com/attributions">CARTO</a>' }],
+    esri: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom: 19, attribution: 'Подложка © <a href="https://www.esri.com">Esri</a>' }],
   };
   const PALETTE = [[-1, [178, 24, 43]], [-0.66, [239, 138, 98]], [-0.33, [253, 219, 199]], [0, [247, 247, 247]],
     [0.33, [209, 229, 240]], [0.66, [103, 169, 207]], [1, [33, 102, 172]]];
@@ -143,7 +142,7 @@
     const range = opts.range || 8;
     const ui = shell(el, range);
     const map = L.map(ui.map, { preferCanvas: true, maxZoom: 19 });
-    const which = opts.basemap && opts.basemap !== 'auto' ? opts.basemap : (location.protocol === 'file:' ? 'carto' : 'osm');
+    const which = opts.basemap && opts.basemap !== 'auto' ? opts.basemap : (location.protocol === 'file:' ? 'esri' : 'osm');
     L.tileLayer(TILES[which][0], TILES[which][1]).addTo(map);
     map.attributionControl.addAttribution('Снимок: Copernicus Sentinel-2');
     map.setView([66.2, 111.8], 9);
@@ -172,7 +171,7 @@
       if (show.points) points.addTo(map);
       ui.info.textContent = `${m.name} · Sentinel-2, ${s2.date.split('-').reverse().join('.')} · ${m.count.toLocaleString('ru-RU')} точек`;
       ui.objects.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.key === m.key));
-      if (fit) map.fitBounds(L.latLngBounds(o.points.map((p) => [p[0], p[1]])), { padding: [30, 30] });
+      if (fit) map.invalidateSize(), map.fitBounds(L.latLngBounds(o.points.map((p) => [p[0], p[1]])), { padding: [30, 30] });
     }
 
     objects.forEach((o) => {
@@ -193,6 +192,7 @@
     map.on('zoomend', () => { const r = radius(); if (points) points.eachLayer((mk) => mk.setRadius(r)); });
 
     select(objects[0], true);
+    if (global.ResizeObserver) new ResizeObserver(() => map.invalidateSize()).observe(ui.map);
     return { map, select: (key) => select(objects.find((o) => o.meta.key === key), true), get current() { return current; } };
   }
 

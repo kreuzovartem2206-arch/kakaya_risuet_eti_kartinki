@@ -1,6 +1,7 @@
 """One-file demo (dist/ground_motion_demo.html): data, image, styles and script inlined.
-Opens straight from disk; the base map then comes from CARTO (OpenStreetMap data),
-because OpenStreetMap's own tile servers refuse pages opened from a file."""
+Opens straight from disk; the base map then comes from Esri,
+because OpenStreetMap's (and CARTO's) tile servers refuse pages opened from a file.
+For the OpenStreetMap base, run run_demo.bat / run_demo.sh instead."""
 import base64, json
 from pathlib import Path
 

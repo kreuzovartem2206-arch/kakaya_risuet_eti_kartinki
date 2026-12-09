@@ -10,18 +10,13 @@
 
 ## Запуск
 
-**Вариант 1. Один файл, без сервера.** Откройте `dist/ground_motion_demo.html` двойным щелчком.
-Подложка в этом режиме — CARTO (те же данные OpenStreetMap): серверы tile.openstreetmap.org
-отклоняют страницы, открытые из файла, и вместо карты показывают «403 Access blocked».
+**Вариант 1 (основной). Как на сайте, с подложкой OpenStreetMap.** Запустите `run_demo.bat`
+(Windows) или `run_demo.sh`: поднимется локальный веб-сервер и откроется http://localhost:8000.
+Нужен установленный Python. Вручную то же самое: `python -m http.server 8000` в папке проекта.
 
-**Вариант 2. Как на сайте.**
-
-```bash
-python -m http.server 8000
-# открыть http://localhost:8000
-```
-
-Подложка — tile.openstreetmap.org.
+**Вариант 2. Один файл, двойным щелчком.** `dist/ground_motion_demo.html`. Страница, открытая
+из файла, не имеет адреса сайта, и серверы OpenStreetMap и CARTO её не обслуживают
+(«403 Access blocked», «API key required»). Поэтому в этом режиме подложка — Esri World Street Map.
 
 ## Встраивание в сайт
 
@@ -44,7 +39,7 @@ python -m http.server 8000
 |---|---|
 | `index` | адрес `data/index.json` со списком объектов |
 | `objects` | вместо `index`: уже загруженные объекты `[{meta, points, imageUrl}]` |
-| `basemap` | `'auto'` (по умолчанию), `'osm'` или `'carto'` |
+| `basemap` | `'auto'` (по умолчанию: OpenStreetMap на сайте, Esri при открытии из файла), `'osm'` или `'esri'` |
 | `range` | граница цветовой шкалы, мм/год (по умолчанию 8) |
 
 `mount` возвращает `{ map, select(key) }`: `map` — объект Leaflet, `select('udachny')` переключает объект.
