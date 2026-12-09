@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Смещения грунта — демо</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="src/ground-motion-map.css">
+<style>html, body { margin: 0; height: 100%; } #map { position: absolute; inset: 0; }</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="src/ground-motion-map.js"></script>
+<script>
+  GroundMotionMap.mount(document.getElementById('map'), { index: 'data/index.json' })
+    .catch((e) => {
+      document.getElementById('map').innerHTML =
+        '<p style="padding:24px;font:16px sans-serif">Не удалось загрузить данные. Откройте страницу через веб-сервер ' +
+        '(например, <code>python -m http.server</code>) или используйте файл <code>dist/ground_motion_demo.html</code>.</p>';
+      console.error(e);
+    });
+</script>
+</body>
+</html>
